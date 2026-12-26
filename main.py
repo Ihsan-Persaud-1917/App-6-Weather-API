@@ -44,6 +44,20 @@ def about(station, date):
         'freedom_units': freedom_units
     }
 
+@app.route('/api/v1/<station>/')
+def all_data(station):
+    df = pd.read_csv(f"data/TG_STAID{station.zfill(6)}.txt", skiprows=20, parse_dates=['    DATE'])
+    result = df.to_dict(orient='records')
+    return result
+    
+@app.route('/api/v1/yearly/<station>/<year>/')
+def year_data(station, year):
+    df = pd.read_csv(f"data/TG_STAID{station.zfill(6)}.txt", skiprows=20)
+    df['    DATE'] = df['    DATE'].astype(str)
+    year_data = df[df['    DATE'].str.startswith(str(year))].to_dict(orient='records')
+
+    return year_data
+    
 
 if __name__ == '__main__':
     app.run(debug=True)
